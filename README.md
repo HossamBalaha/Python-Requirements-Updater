@@ -224,7 +224,7 @@ If you use this package in your research, please cite the relevant modules as de
 
 ---
 
-> 💬 **Have feedback or suggestions?** Open an issue or reach out — I'd love to hear from you! 🌟
+> 💬 **Have feedback or suggestions?** Open an issue or reach out — I'd love to hear from you! 🌟 
 > 🔗 **Repository**: `https://github.com/HossamBalaha/Python-Requirements-Updater`
 
 *Made with ❤️ for Python developers of all skill levels* 🐍✨
