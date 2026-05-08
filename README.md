@@ -186,7 +186,7 @@ exclusion list or adapting the script to query your custom index.
 ### ❓ Can I update to the latest compatible version instead of the absolute latest?
 
 > 🔄 Currently, the script updates to the absolute latest version on PyPI. If you need semantic versioning logic (e.g., "
-> latest 2.x version"), that would require additional complexity. Let us know if this is important to you!
+> latest 2.x version"), that would require additional complexity. Let me know if this is important to you!
 
 ### ❓ What if I don't have internet access?
 
@@ -224,7 +224,7 @@ If you use this package in your research, please cite the relevant modules as de
 
 ---
 
-> 💬 **Have feedback or suggestions?** Open an issue or reach out — we'd love to hear from you! 🌟  
+> 💬 **Have feedback or suggestions?** Open an issue or reach out — I'd love to hear from you! 🌟
 > 🔗 **Repository**: `https://github.com/HossamBalaha/Python-Requirements-Updater`
 
 *Made with ❤️ for Python developers of all skill levels* 🐍✨
