@@ -49,7 +49,7 @@ Before you begin, make sure you have:
 
 ### Step 1: Download the Script 📥
 
-Save the script as `update_requirements.py` in your project folder (the same folder where your `requirements.txt`
+Save the script as `Script.py` in your project folder (the same folder where your `requirements.txt`
 lives).
 
 ### Step 2: Run the Script ▶️
@@ -57,7 +57,7 @@ lives).
 Open your terminal or command prompt, navigate to your project folder, and run:
 
 ```bash
-python update_requirements.py
+python Script.py
 ```
 
 ### Step 3: Watch the Magic ✨
@@ -74,9 +74,21 @@ Updated urllib3 from 1.26.9 to 2.0.4.
 - ✅ `requirements.txt` — now contains your updated packages
 - 💾 `requirements.txt.backup` — your original file, saved safely
 
-> 🔄 **Want to undo changes?** Just run:
+> 🔄 **Want to undo changes?** Just run the command for your platform:
+>
+> macOS / Linux:
 > ```bash
 > cp requirements.txt.backup requirements.txt
+> ```
+>
+> Windows (cmd.exe):
+> ```cmd
+> copy requirements.txt.backup requirements.txt
+> ```
+>
+> Windows (PowerShell):
+> ```powershell
+> Copy-Item requirements.txt.backup requirements.txt
 > ```
 
 ---
@@ -104,7 +116,7 @@ packagesToExclude = [
 Want to call the updater from another script? Here's how:
 
 ```python
-from update_requirements import CheckAndUpdateRequirements
+from Script import CheckAndUpdateRequirements
 
 # Define which packages to skip
 myExclusions = ["flask", "django", "psycopg2"]
@@ -145,6 +157,13 @@ D --> I
 
 > 🧠 **Behind the scenes**: The script uses regular expressions to read package names, HTTP requests to query PyPI, and
 > file operations to save your changes — all handled safely with error checking!
+
+Note: The script queries the public PyPI JSON API (https://pypi.org/pypi/<package>/json). If your
+`requirements.txt` includes packages from custom or private indexes (for example via
+`--extra-index-url`) or uses platform-specific build tags (for example `torch==2.7.1+cu128`) or
+extras (for example `package[extra]==1.2.3`), the updater may not find the intended package/version or
+may strip build tags/extras when writing the new line. Consider adding those packages to the
+exclusion list or adapting the script to query your custom index.
 
 ---
 
@@ -199,7 +218,7 @@ D --> I
 This project is licensed under the MIT License. See the LICENSE file for details.
 
 Full license text is available in the
-repository: https://github.com/HossamBalaha/Python-Requirements-Updater/Package/blob/main/LICENSE
+repository: https://github.com/HossamBalaha/Python-Requirements-Updater/blob/main/LICENSE
 
 If you use this package in your research, please cite the relevant modules as described in their headers.
 
