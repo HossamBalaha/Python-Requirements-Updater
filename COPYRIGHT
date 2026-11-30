@@ -1,0 +1,21 @@
+Python Requirements Updater
+Copyright (c) 2026 Hossam Magdy Balaha
+
+This software, including all scripts and documentation in this repository
+(the "Software"), is licensed under the MIT License. The full license text
+is available in the LICENSE file and at:
+
+https://github.com/HossamBalaha/Python-Requirements-Updater/blob/main/LICENSE
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software, as required by the
+license.
+
+Third-party components relied upon (not bundled):
+
+  - Python and its standard library - Copyright (c) Python Software
+    Foundation - PSF License Agreement
+  - requests - Copyright (c) Kenneth Reitz - Apache License 2.0
+
+See NOTICE for details, and DISCLAIMER.md for limitations of liability
+and usage terms that supplement the license.

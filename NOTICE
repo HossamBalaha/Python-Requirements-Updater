@@ -1,0 +1,52 @@
+NOTICE
+======
+
+Python Requirements Updater
+Copyright (c) 2026 Hossam Magdy Balaha
+Licensed under the MIT License (see LICENSE).
+
+This product includes software developed and maintained by
+Hossam Magdy Balaha (https://hossambalaha.github.io/),
+repository: https://github.com/HossamBalaha/Python-Requirements-Updater
+
+
+Third-Party Components
+----------------------
+
+This software relies on the following third-party components, which are
+NOT distributed inside this repository. Each remains the property of its
+respective authors and is licensed under its own terms:
+
+1. Python and the standard library
+   - Copyright (c) 2001-2026 Python Software Foundation
+   - License: PSF License Agreement (https://docs.python.org/3/license.html)
+   - Used by: all scripts (re, os, sys, datetime, platform,
+     importlib.metadata modules).
+
+2. requests
+   - Copyright (c) Kenneth Reitz and the Requests project
+   - License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+   - Used by: UpdateRequirements.py for HTTPS calls to the PyPI JSON API.
+   - Project: https://requests.readthedocs.io/
+
+3. PyPI JSON API
+   - Operated by the Python Software Foundation (https://pypi.org/)
+   - Used by: UpdateRequirements.py as the source of latest package
+     version metadata (https://docs.pypi.org/api/json/).
+
+
+Trademark Notice
+----------------
+
+Python and PyPI are trademarks or registered trademarks of the Python
+Software Foundation. This project is not affiliated with, endorsed by, or
+sponsored by the Python Software Foundation.
+
+
+Data and Telemetry
+------------------
+
+This toolkit collects no data and performs no telemetry. The four utility
+scripts perform no network activity. UpdateRequirements.py issues
+read-only HTTPS GET requests solely to https://pypi.org/pypi/<package>/json.
+See SECURITY.md and DISCLAIMER.md for details.

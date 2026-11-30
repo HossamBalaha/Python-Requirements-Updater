@@ -1,7 +1,7 @@
 # Import the requests library for handling HTTP communications.
-import requests
 # Import the re module for regular expression operations.
 import re
+import requests
 
 # Define the constant for the target requirements file path.
 RequirementsFilePath = "requirements.txt"
@@ -9,6 +9,10 @@ RequirementsFilePath = "requirements.txt"
 PyPiInfoKey = "info"
 # Define the constant for the version information dictionary key.
 PyPiVersionKey = "version"
+# Define the constant for the HTTP request timeout in seconds.
+HttpRequestTimeoutSeconds = 30
+# Define the constant for the descriptive user agent header sent to PyPI.
+HttpRequestUserAgent = "Python-Requirements-Updater/1.1.0 (+https://github.com/HossamBalaha/Python-Requirements-Updater)"
 
 
 # Define the main function to check and update package requirements while respecting exclusions.
@@ -16,6 +20,8 @@ def CheckAndUpdateRequirements(excludedPackagesList=None):
   # Initialize the exclusion sequence as an empty list if no argument was provided.
   if (excludedPackagesList is None):
     excludedPackagesList = []
+  # Normalize the exclusion sequence once before the loop for efficient membership testing.
+  normalizedExclusionSequence = [currentExclusion.lower() for currentExclusion in excludedPackagesList]
   # Initialize an empty sequence to accumulate processed requirement entries.
   updatedRequirementsLines = []
   # Open the requirements file in read mode to access current dependencies.
@@ -26,8 +32,8 @@ def CheckAndUpdateRequirements(excludedPackagesList=None):
   for singleLine in rawRequirementsLines:
     # Remove leading and trailing whitespace characters from the current line.
     cleanedLine = singleLine.strip()
-    # Determine if the current line is empty or represents a comment.
-    if (not cleanedLine or cleanedLine.startswith("#")):
+    # Determine if the current line is empty, a comment, or a pip option such as an index URL.
+    if (not cleanedLine or cleanedLine.startswith("#") or cleanedLine.startswith("-")):
       # Append the unmodified original line to the results sequence.
       updatedRequirementsLines.append(singleLine)
       # Skip the remaining logic for this iteration cycle.
@@ -40,20 +46,29 @@ def CheckAndUpdateRequirements(excludedPackagesList=None):
       targetPackageName = packageMatchObject.group(1)
       # Convert the extracted package name to lowercase for case-insensitive comparison.
       normalizedPackageName = targetPackageName.lower()
-      # Generate a normalized exclusion sequence for efficient membership testing.
-      normalizedExclusionSequence = [currentExclusion.lower() for currentExclusion in excludedPackagesList]
       # Check if the normalized package name exists within the exclusion sequence.
       if (normalizedPackageName in normalizedExclusionSequence):
         # Append the unmodified original line to bypass the update process for excluded packages.
         updatedRequirementsLines.append(singleLine)
         # Skip the remaining logic for this iteration cycle.
         continue
+      # Search for an exact version assignment operator and capture the value.
+      currentVersionMatch = re.search(r"==\s*([^\s,;#]+)", cleanedLine)
+      # Skip the PyPI lookup entirely when no exact pin exists to avoid wasted network requests.
+      if (currentVersionMatch is None):
+        # Append the unmodified original line since no exact pin can be compared or upgraded.
+        updatedRequirementsLines.append(singleLine)
+        # Skip the remaining logic for this iteration cycle.
+        continue
+      # Isolate the currently pinned version string from the match group.
+      installedVersionString = currentVersionMatch.group(1)
       # Construct the official PyPI JSON API endpoint for the identified package.
       packageApiEndpoint = f"https://pypi.org/pypi/{targetPackageName}/json"
       # Initiate a network request block to handle potential connectivity issues.
       try:
-        # Send an HTTP GET request to the PyPI API endpoint.
-        httpApiResponse = requests.get(packageApiEndpoint)
+        # Send an HTTP GET request to the PyPI API endpoint with a timeout and a descriptive user agent.
+        httpApiResponse = requests.get(packageApiEndpoint, timeout=HttpRequestTimeoutSeconds,
+                                       headers={"User-Agent": HttpRequestUserAgent})
         # Evaluate the HTTP status code to confirm request success.
         if (httpApiResponse.status_code == 200):
           # Decode the JSON payload from the HTTP response body.
@@ -62,30 +77,16 @@ def CheckAndUpdateRequirements(excludedPackagesList=None):
           packageInfoDict = jsonResponseData[PyPiInfoKey]
           # Retrieve the most recent release version from the metadata.
           latestAvailableVersion = packageInfoDict[PyPiVersionKey]
-          # Assess whether the current requirement string contains version constraints.
-          if ("==" in cleanedLine or ">=" in cleanedLine or "<=" in cleanedLine or "~=" in cleanedLine):
-            # Search for an exact version assignment operator and capture the value.
-            currentVersionMatch = re.search(r"==\s*([^\s,;#]+)", cleanedLine)
-            # Confirm that an exact version specifier was located within the string.
-            if (currentVersionMatch is not None):
-              # Isolate the currently pinned version string from the match group.
-              installedVersionString = currentVersionMatch.group(1)
-              # Compare the locally pinned version against the remote latest version.
-              if (installedVersionString != latestAvailableVersion):
-                # Generate a replacement requirement string with the newer version.
-                newRequirementEntry = f"{targetPackageName}=={latestAvailableVersion}\n"
-                # Append the upgraded requirement entry to the accumulation sequence.
-                updatedRequirementsLines.append(newRequirementEntry)
-                # Output a console message indicating the successful package upgrade.
-                print(f"Updated {targetPackageName} from {installedVersionString} to {latestAvailableVersion}.")
-              else:
-                # Retain the original line since the package version is already current.
-                updatedRequirementsLines.append(singleLine)
-            else:
-              # Preserve the original line when the exact version parser fails.
-              updatedRequirementsLines.append(singleLine)
+          # Compare the locally pinned version against the remote latest version.
+          if (installedVersionString != latestAvailableVersion):
+            # Generate a replacement requirement string with the newer version.
+            newRequirementEntry = f"{targetPackageName}=={latestAvailableVersion}\n"
+            # Append the upgraded requirement entry to the accumulation sequence.
+            updatedRequirementsLines.append(newRequirementEntry)
+            # Output a console message indicating the successful package upgrade.
+            print(f"Updated {targetPackageName} from {installedVersionString} to {latestAvailableVersion}.")
           else:
-            # Maintain the original line due to the absence of explicit version constraints.
+            # Retain the original line since the package version is already current.
             updatedRequirementsLines.append(singleLine)
         else:
           # Fallback to the original line when the remote API returns an error status.

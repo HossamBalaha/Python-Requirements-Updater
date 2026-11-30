@@ -1,5 +1,4 @@
-.idea
-.idea/*
+# Python bytecode caches.
 __pycache__/
 **/__pycache__/
 **/*.py[cod]
@@ -8,3 +7,24 @@ __pycache__/
 dist/
 build/
 .eggs/
+
+# Virtual environments.
+.venv/
+venv/
+env/
+
+# IDE and editor folders.
+.idea/
+.vscode/
+
+# Environment secrets.
+.env
+.env.*
+
+# Toolkit runtime artifacts.
+Exports/
+requirements.txt.pre-rollback
+
+# Python test caches.
+.pytest_cache/
+.coverage

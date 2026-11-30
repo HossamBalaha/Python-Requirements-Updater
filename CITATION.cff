@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - family-names: "Balaha"
+    given-names: "Hossam Magdy"
+    email: "hmbala01@louisville.edu"
+    affiliation: "University of Louisville"
+    website: "https://hossambalaha.github.io/"
+title: "Python Requirements Updater"
+version: "1.1.0"
+date-released: "2026-11-30"
+url: "https://github.com/HossamBalaha/Python-Requirements-Updater"
+repository-code: "https://github.com/HossamBalaha/Python-Requirements-Updater"
+abstract: "A self-contained toolkit of five Python scripts for managing requirements.txt files: refreshing exact version pins from the PyPI JSON API with an exclusion list and automatic backup, snapshotting the installed environment to timestamped files, auditing installed packages against requirements, diffing two requirements files, and rolling back updates from the automatic backup."
+keywords:
+  - "python"
+  - "requirements"
+  - "dependencies"
+  - "pypi"
+  - "automation"
+  - "dependency-management"
+license: MIT
+license-url: "https://github.com/HossamBalaha/Python-Requirements-Updater/blob/main/LICENSE"

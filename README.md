@@ -1,95 +1,184 @@
-# 🔄 Requirements.txt Version Updater
+# 🔄 Python Requirements Updater
 
-> ✨ Automatically update your Python dependencies with one click!
+> ✨ A zero-hassle toolkit of five focused scripts that update, audit, compare, roll back, and export your Python
+> dependencies!
+
+![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
+![PyPI](https://img.shields.io/badge/PyPI-5%20scripts-orange)
+![Version](https://img.shields.io/badge/Version-1.1.0-blueviolet)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Dependencies](https://img.shields.io/badge/Dependencies-1%20required-yellow)
+![Tests](https://img.shields.io/badge/Smoke%20tests-43%20checks-brightgreen)
+![GitHub](https://img.shields.io/badge/GitHub-Open%20Source-blueviolet)
 
 ---
 
 ## 📚 Table of Contents
 
-- [🎯 What Does This Do?](#-what-does-this-do)
-- [🛠️ What You Need](#-what-you-need)
+- [📦 The Toolbox](#-the-toolbox)
+- [🛠️ What You Need](#️-what-you-need)
 - [🚀 Quick Start](#-quick-start)
-- [⚙️ How to Customize](#-how-to-customize)
+- [⚙️ How to Customize](#️-how-to-customize)
+- [🔧 Function Reference](#-function-reference)
+- [🗂️ Project Structure](#️-project-structure)
 - [🔍 How It Works](#-how-it-works)
 - [❓ Frequently Asked Questions](#-frequently-asked-questions)
 - [🐛 Troubleshooting](#-troubleshooting)
 - [🤝 Contributing](#-contributing)
-- [📄 License](#-license)
+- [⚖️ Legal](#️-legal)
+- [👤 About the Author](#-about-the-author)
 
 ---
 
-## 🎯 What Does This Do?
+## 📦 The Toolbox
 
-🔹 **Scans** your `requirements.txt` file to find all your Python packages  
-🔹 **Checks** PyPI (the official Python package repository) for newer versions  
-🔹 **Updates** outdated packages to their latest versions automatically  
-🔹 **Protects** packages you want to keep at their current version  
-🔹 **Creates a backup** before making any changes — just in case!
+The project started as a single script that refreshes your `requirements.txt` from PyPI. It is now a small toolkit where
+every script does one job well:
 
-> 💡 **Perfect for beginners**: No complex commands, no manual version checking — just run the script and let it do the
-> work!
+| Script                       | What It Does                                                                   | Needs Internet | Extra Dependencies |
+|------------------------------|--------------------------------------------------------------------------------|----------------|--------------------|
+| `UpdateRequirements.py`      | 🔄 Updates pinned packages in `requirements.txt` to their latest PyPI versions | ✅ Yes         | `requests`         |
+| `ExportInstalledPackages.py` | 📸 Snapshots every installed package to a timestamped file in `Exports/`       | ❌ No          | None               |
+| `AuditRequirements.py`       | 🔎 Compares your environment against `requirements.txt` (drift report)         | ❌ No          | None               |
+| `CompareRequirements.py`     | 🆚 Diffs two requirements files (e.g., current vs backup)                      | ❌ No          | None               |
+| `RollbackRequirements.py`    | ⏪ Restores `requirements.txt` from the backup the updater creates             | ❌ No          | None               |
+
+> 💡 **Design promise**: every script is fully self-contained. Copy any single file into any project and it just works —
+> no package installation, no imports between toolkit scripts. Only the updater needs the `requests` library.
 
 ---
 
 ## 🛠️ What You Need
 
-Before you begin, make sure you have:
+| Requirement           | How to Check        | How to Install                                       | Needed By                    |
+|-----------------------|---------------------|------------------------------------------------------|------------------------------|
+| 🐍 Python 3.8+        | `python --version`  | [Download Python](https://www.python.org/downloads/) | All scripts (see note below) |
+| 📦 `requests` library | `pip show requests` | `pip install requests`                               | Only `UpdateRequirements.py` |
 
-| Requirement           | How to Check        | How to Install                                       |
-|-----------------------|---------------------|------------------------------------------------------|
-| 🐍 Python 3.6+        | `python --version`  | [Download Python](https://www.python.org/downloads/) |
-| 📦 `requests` library | `pip show requests` | `pip install requests`                               |
+> 🎓 **Version note**: `UpdateRequirements.py`, `CompareRequirements.py`, and `RollbackRequirements.py` also run on
+> Python 3.6+. `ExportInstalledPackages.py` and `AuditRequirements.py` rely on the standard-library `importlib.metadata`
+> module introduced in Python 3.8.
 
-> 🎓 **New to pip?** `pip` is Python's package manager. It comes installed with Python 3.4+. If you're unsure, just run
-> the install command above — it won't hurt if it's already there!
+> 📁 **Location note**: all scripts read and write files relative to your current working directory. Open a terminal,
+> `cd` into the folder that holds your `requirements.txt`, and run them from there.
 
 ---
 
 ## 🚀 Quick Start
 
-### Step 1: Download the Script 📥
-
-Save the script as `Script.py` in your project folder (the same folder where your `requirements.txt`
-lives).
-
-### Step 2: Run the Script ▶️
-
-Open your terminal or command prompt, navigate to your project folder, and run:
+### 1. Update Your Dependencies 🔄
 
 ```bash
-python Script.py
+python UpdateRequirements.py
 ```
 
-### Step 3: Watch the Magic ✨
-
-You'll see output like this:
+You'll see output like this (real run against PyPI):
 
 ```text
-Updated requests from 2.28.1 to 2.31.0.
-Updated urllib3 from 1.26.9 to 2.0.4.
+Updated requests from 2.28.0 to 2.34.2.
+Updated six from 1.0.0 to 1.17.0.
+Updated idna from 2.0.0 to 3.20.
 ```
 
-### Step 4: Check Your Files 📁
+After the run:
 
-- ✅ `requirements.txt` — now contains your updated packages
-- 💾 `requirements.txt.backup` — your original file, saved safely
+- ✅ `requirements.txt` — now contains your updated pins
+- 💾 `requirements.txt.backup` — your original file, saved automatically before any change
 
-> 🔄 **Want to undo changes?** Just run the command for your platform:
->
-> macOS / Linux:
-> ```bash
-> cp requirements.txt.backup requirements.txt
-> ```
->
-> Windows (cmd.exe):
-> ```cmd
-> copy requirements.txt.backup requirements.txt
-> ```
->
-> Windows (PowerShell):
-> ```powershell
-> Copy-Item requirements.txt.backup requirements.txt
-> ```
+> 💡 **Tip**: the updater only touches lines with exact `==` pins. Comments, blank lines, pip options (like
+> `--extra-index-url`), unpinned entries, excluded packages, and anything PyPI does not know are preserved untouched.
+
+### 2. Snapshot Your Installed Packages 📸
+
+```bash
+python ExportInstalledPackages.py
+```
+
+```text
+Gathered 430 installed packages.
+Exported package snapshot to: Exports/InstalledPackages_2026-11-30_145730.txt
+```
+
+The timestamped snapshot is written to the `Exports/` folder (created automatically) and looks like this:
+
+```text
+# Installed packages snapshot exported by ExportInstalledPackages.py.
+# Generated: 2026-11-30 14:57:30
+# Python: 3.12.16
+# Package count: 430
+
+adjustText==1.4.0
+affine==2.4.0
+aiofiles==24.1.0
+...
+```
+
+Entries are sorted alphabetically, deduplicated, and formatted in standard requirements syntax — so a snapshot can be
+renamed to `requirements.txt` and installed directly, or diffed against a previous snapshot to see how an environment
+drifted over time.
+
+### 3. Audit Your Environment 🔎
+
+```bash
+python AuditRequirements.py
+```
+
+```text
+Requirements audit report for: requirements.txt
+
+[OK] Exact pins satisfied (1 packages)
+  - requests==2.32.5
+[MISMATCH] Installed versions differ from pins (1 packages)
+  - six: pinned 99.99.99, installed 1.17.0
+[UNPINNED] Requirements without exact pins (1 packages)
+  - pip
+[MISSING] Required but not installed (1 packages)
+  - no-such-package-xyz
+[EXTRA] Installed but not listed (427 packages)
+  ...
+
+Summary: 1 matched, 1 mismatched, 1 unpinned, 1 missing, 427 extra.
+```
+
+> 🔒 The audit is completely read-only — it never modifies `requirements.txt` or your environment. Run it before
+> committing, deploying, or handing a project to a colleague to catch silent environment drift.
+
+### 4. Compare Two Requirements Files 🆚
+
+```bash
+python CompareRequirements.py
+```
+
+By default it compares `requirements.txt` with `requirements.txt.backup` (the file the updater writes), which is exactly
+what you want after an update — "what changed?":
+
+```text
+Requirements comparison report.
+First file:  requirements.txt
+Second file: requirements.txt.backup
+
+[CHANGED] Version pins differ (25 packages)
+  - opencv-contrib-python: 5.1.0.95 (requirements.txt) vs 4.13.0.92 (requirements.txt.backup)
+  - matplotlib: 3.11.2 (requirements.txt) vs 3.10.9 (requirements.txt.backup)
+  ...
+[UNCHANGED] Identical pins (18 packages)
+  ...
+Summary: 18 unchanged, 25 changed, 0 only in first, 0 only in second.
+```
+
+### 5. Undo an Update ⏪
+
+```bash
+python RollbackRequirements.py
+```
+
+```text
+Safety copy of the current file saved to: requirements.txt.pre-rollback
+Restored 44 package entries from requirements.txt.backup to requirements.txt.
+```
+
+The rollback writes a safety copy (`requirements.txt.pre-rollback`) of the file it is about to overwrite, so even the
+rollback itself is reversible.
 
 ---
 
@@ -97,11 +186,11 @@ Updated urllib3 from 1.26.9 to 2.0.4.
 
 ### 🚫 Exclude Packages You Don't Want to Update
 
-Some packages (like machine learning libraries) can break your project if updated unexpectedly. You can tell the script
-to skip them:
+Some packages (like machine learning libraries) can break your project if updated unexpectedly. Open
+`UpdateRequirements.py` and edit the exclusion list at the bottom:
 
 ```python
-# Inside the script, find this section:
+# Inside UpdateRequirements.py, find this section:
 packagesToExclude = [
   "keras", "pytorch", "tensorflow",
   "torch", "torchvision", "torchaudio", "tensorboard",
@@ -111,120 +200,274 @@ packagesToExclude = [
 
 ✨ **Just add or remove package names** in the list above. The script will ignore them during updates.
 
-### 🧩 Use the Function in Your Own Code
+### 🧩 Use the Functions in Your Own Code
 
-Want to call the updater from another script? Here's how:
+Every script exposes one main function and stays importable. Here's how:
 
 ```python
-from Script import CheckAndUpdateRequirements
+# Refresh pins while protecting sensitive packages.
+from UpdateRequirements import CheckAndUpdateRequirements
 
-# Define which packages to skip
+# Define which packages to skip.
 myExclusions = ["flask", "django", "psycopg2"]
 
-# Run the updater
+# Run the updater.
 CheckAndUpdateRequirements(excludedPackagesList=myExclusions)
 ```
 
-### 📝 Function Reference
-
 ```python
-def CheckAndUpdateRequirements(excludedPackagesList=None):
+# Snapshot the environment into a custom folder.
+from ExportInstalledPackages import ExportInstalledPackages
+
+# Export to "Snapshots" instead of the default "Exports".
+ExportInstalledPackages(outputDirectory="Snapshots")
 ```
 
-| Parameter              | Type                 | Default | What It Does                                       |
-|------------------------|----------------------|---------|----------------------------------------------------|
-| `excludedPackagesList` | List of text strings | `None`  | Packages to skip during updates (case-insensitive) |
+```python
+# Compare two arbitrary requirements files.
+from CompareRequirements import CompareRequirements
 
-> 💡 **Tip**: Package names are not case-sensitive. `"Numpy"`, `"NUMPY"`, and `"numpy"` all work the same!
+# Produce a structured diff summary dictionary.
+comparisonSummary = CompareRequirements(
+  firstFilePath="requirements.txt",
+  secondFilePath="requirements.txt.backup"
+)
+```
+
+See the [Function Reference](#-function-reference) below for every signature.
 
 ---
 
-## 🔍 How It Works (Simple Version)
+## 🔧 Function Reference
+
+| Function                     | File                         | Parameters                                         | Returns                                                |
+|------------------------------|------------------------------|----------------------------------------------------|--------------------------------------------------------|
+| `CheckAndUpdateRequirements` | `UpdateRequirements.py`      | `excludedPackagesList=None`                        | `None` (writes files)                                  |
+| `ExportInstalledPackages`    | `ExportInstalledPackages.py` | `outputDirectory=None`                             | Path of the timestamped snapshot file                  |
+| `AuditRequirements`          | `AuditRequirements.py`       | `requirementsFilePath=None`                        | Summary dictionary, or `None` when the file is missing |
+| `CompareRequirements`        | `CompareRequirements.py`     | `firstFilePath=None`, `secondFilePath=None`        | Summary dictionary, or `None` when a file is missing   |
+| `RollbackRequirements`       | `RollbackRequirements.py`    | `requirementsFilePath=None`, `backupFilePath=None` | `True` on success, `False` when the backup is missing  |
+
+> 💡 **Tip**: all parameters fall back to sensible defaults (`requirements.txt`, `requirements.txt.backup`, `Exports`),
+> which is exactly what the scripts use when you run them directly. Package names are compared case-insensitively and
+> normalized per [PEP 503](https://peps.python.org/pep-0503/), so `PyPDF2`, `pypdf2`, and `py_pdf2` all refer to the
+> same
+> package.
+
+---
+
+## 🗂️ Project Structure
+
+```text
+Python-Requirements-Updater/
+├── UpdateRequirements.py       # 🔄 Refresh exact pins from PyPI (creates .backup)
+├── ExportInstalledPackages.py  # 📸 Snapshot installed packages to Exports/
+├── AuditRequirements.py        # 🔎 Read-only environment drift report
+├── CompareRequirements.py      # 🆚 Diff two requirements files
+├── RollbackRequirements.py     # ⏪ Restore requirements.txt from .backup
+├── agents/                     # 🧪 Agent and developer helper scripts
+│   ├── .gitkeep
+│   └── RunSmokeTests.py        #    Offline-safe smoke test suite (43 checks)
+├── requirements.txt            # 📄 Example requirements file operated on by the tools
+├── requirements.txt.backup     # 💾 Example backup produced by the updater
+├── README.md                   # 👈 You are here
+├── ARCHITECTURE.md             # 🏛️ Design decisions and data flow
+├── CHANGELOG.md                # 📜 Release history
+├── CONTRIBUTING.md             # 🤝 How to contribute (incl. code style rules)
+├── SECURITY.md                 # 🔐 Security policy and reporting
+├── ATTRIBUTION.md              # 🙏 Credits for the project and its dependencies
+├── CITATION.cff                # 📖 Citation File Format metadata
+├── DISCLAIMER.md               # ⚠️ Legal disclaimer (please read)
+├── NOTICE                      # 📢 Third-party notices
+├── COPYRIGHT                   # ©️ Copyright statement
+└── LICENSE                     # ⚖️ MIT License
+```
+
+---
+
+## 🔍 How It Works
+
+### The Updater (Simple Version)
 
 ```mermaid
 graph TD
-    A[📄 Read requirements.txt] --> B[🔍 Find each package name]
-B --> C{🚫 Is it excluded?}
-C -->|Yes|D[✅ Keep original version]
-C -->|No|E[🌐 Ask PyPI for latest version]
+    A[📄 Read requirements.txt] --> B{Blank, comment, or pip option?}
+B -->|Yes|I[✅ Keep original line]
+B -->|No|C{🚫 Is it excluded?}
+C -->|Yes|I
+C -->|No|D{Has an exact == pin?}
+D -->|No|I
+D -->|Yes|E[🌐 Ask PyPI for latest version]
 E --> F{🆕 Is there an update?}
-F -->|Yes|G[✏️ Update the line in requirements.txt]
-F -->|No|H[✅ Keep as-is]
-G --> I[💾 Save backup + write new file]
-H --> I
-D --> I
+F -->|Yes|G[✏️ Write the new pin]
+F -->|No|I
+G --> H[💾 Save backup + write new file]
+I --> H
 ```
 
-> 🧠 **Behind the scenes**: The script uses regular expressions to read package names, HTTP requests to query PyPI, and
-> file operations to save your changes — all handled safely with error checking!
+> 🧠 **Behind the scenes**: the script uses regular expressions to read package names, HTTPS requests to query the
+> official PyPI JSON API (`https://pypi.org/pypi/<package>/json`), and file operations to save your changes. Every
+> network
+> call carries a descriptive User-Agent and a 30-second timeout, and any connectivity problem simply leaves the affected
+> line untouched — no errors, no data loss.
 
-Note: The script queries the public PyPI JSON API (https://pypi.org/pypi/<package>/json). If your
-`requirements.txt` includes packages from custom or private indexes (for example via
-`--extra-index-url`) or uses platform-specific build tags (for example `torch==2.7.1+cu128`) or
-extras (for example `package[extra]==1.2.3`), the updater may not find the intended package/version or
-may strip build tags/extras when writing the new line. Consider adding those packages to the
-exclusion list or adapting the script to query your custom index.
+### The Whole Toolkit
+
+```mermaid
+graph LR
+    U[UpdateRequirements.py] -->|writes| B[requirements.txt.backup]
+    U -->|rewrites| R[requirements.txt]
+    B -->|restores| RB[RollbackRequirements.py]
+    B -->|compared with| C[CompareRequirements.py]
+    R -->|compared with| C
+    R -->|audited against| A[AuditRequirements.py]
+    A -->|reads| I[Installed environment]
+    E[ExportInstalledPackages.py] -->|snapshots| I
+    E -->|writes| X[Exports/InstalledPackages_TIMESTAMP.txt]
+```
+
+> 🌐 **Custom indexes note**: the updater queries the public PyPI JSON API. If your `requirements.txt` includes packages
+> from custom or private indexes (for example via `--extra-index-url`) or uses platform-specific build tags (for example
+> `torch==2.7.1+cu128`) or extras (for example `package[extra]==1.2.3`), the updater may not find the intended
+> package/version or may strip build tags/extras when writing the new line. Add those packages to the exclusion list, or
+> audit and export first so you always have a record of the working state.
 
 ---
 
 ## ❓ Frequently Asked Questions
 
-### ❓ Why does it only update packages with `==`?
+### ❓ Why does the updater only update packages with `==`?
 
 > 🎯 The script focuses on exact version pins (`package==1.2.3`) because these are the most common in deployment files.
 > Packages with flexible constraints like `>=` or `~=` are left unchanged to avoid unintended behavior.
 
 ### ❓ What if a package name has special characters?
 
-> ✅ The script handles dots, dashes, and underscores correctly (e.g., `scikit-learn`, `Pillow`, `python-dateutil`).
+> ✅ The scripts handle dots, dashes, and underscores correctly (e.g., `scikit-learn`, `Pillow`, `python-dateutil`), and
+> normalize names per PEP 503 before comparing.
 
 ### ❓ Will this break my project?
 
-> 🔒 The script creates a backup before making changes. However, **always test updates in a safe environment first** (
-> like a virtual environment or staging server) before deploying to production.
+> 🔒 The updater creates a backup before making changes, and the rollback can restore it (and is itself reversible via
+> the pre-rollback safety copy). However, **always test updates in a safe environment first** (like a virtual
+> environment
+> or staging server) before deploying to production — see [DISCLAIMER.md](DISCLAIMER.md).
 
 ### ❓ Can I update to the latest compatible version instead of the absolute latest?
 
-> 🔄 Currently, the script updates to the absolute latest version on PyPI. If you need semantic versioning logic (e.g., "
-> latest 2.x version"), that would require additional complexity. Let me know if this is important to you!
+> 🔄 Currently, the updater moves pins to the absolute latest version on PyPI. If you need semantic versioning logic
+> (e.g., "latest 2.x version"), that would require additional complexity. Let me know if this is important to you!
 
 ### ❓ What if I don't have internet access?
 
-> 🌐 The script needs internet to query PyPI. If you're offline, it will skip updates and keep your original file
-> unchanged — no errors, no data loss.
+> 🌐 Only `UpdateRequirements.py` needs internet. Offline, it skips the packages it cannot check and keeps your original
+> file unchanged — no errors, no data loss. The other four scripts are fully offline.
+
+### ❓ Where do exported snapshots go?
+
+> 📸 Into the `Exports/` folder next to your current directory, one file per run, named
+> `InstalledPackages_YYYY-MM-DD_HHMMSS.txt`. Old snapshots are never overwritten, so you can keep a running history of
+> your environment. Pass a custom folder via `ExportInstalledPackages(outputDirectory="...")`.
+
+### ❓ Is the audit safe to run on a production machine?
+
+> 🔎 Yes. `AuditRequirements.py` is strictly read-only: it reads `requirements.txt` and the installed package metadata,
+> prints a report, and touches nothing.
+
+### ❓ What is `requirements.txt.pre-rollback`?
+
+> ⏪ Before `RollbackRequirements.py` overwrites your current `requirements.txt` with the backup, it saves the current
+> state to `requirements.txt.pre-rollback`. If you ever regret a rollback, copy that file back.
+
+### ❓ What are the `agents/` folder and `RunSmokeTests.py`?
+
+> 🧪 `agents/` isolates developer and automation helper scripts so the project root stays clean. `RunSmokeTests.py` is an
+> offline-safe test suite (43 checks) that exercises every toolkit script in isolated sandboxes. Run
+> `python agents/RunSmokeTests.py` before submitting changes.
 
 ---
 
 ## 🐛 Troubleshooting
 
-| Problem                                             | Possible Cause                                           | Solution                                                                               |
-|-----------------------------------------------------|----------------------------------------------------------|----------------------------------------------------------------------------------------|
-| ❌ `ModuleNotFoundError: No module named 'requests'` | Missing dependency                                       | Run `pip install requests`                                                             |
-| ❌ `PermissionError` when writing files              | File is locked or read-only                              | Close other programs using the file, or run terminal as administrator                  |
-| ❌ No packages get updated                           | All packages already at latest version, or none use `==` | Check your `requirements.txt` format                                                   |
-| ❌ Script hangs or takes too long                    | Slow internet or PyPI rate limiting                      | Wait a moment; the script handles retries gracefully                                   |
-| ❌ Unexpected package names skipped                  | Name doesn't match PyPI exactly                          | Double-check spelling; package names are case-insensitive but must match PyPI registry |
+| Problem                                                  | Possible Cause                                                       | Solution                                                                                     |
+|----------------------------------------------------------|----------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+| ❌ `ModuleNotFoundError: No module named 'requests'`     | Missing dependency                                                   | `pip install requests` (only the updater needs it)                                           |
+| ❌ `PermissionError` when writing files                  | File is locked or read-only                                          | Close other programs using the file, or run terminal as administrator                        |
+| ❌ No packages get updated                               | All packages already at latest version, excluded, or none use `==`   | Run `python CompareRequirements.py` to confirm nothing changed, or check your exclusion list |
+| ❌ A package stays on an old version                     | It is in the exclusion list, or PyPI reports the same latest version | Remove it from `packagesToExclude`, or pin it manually                                       |
+| ❌ `requirements.txt` was overwritten and I want it back | You ran the updater and dislike the result                           | `python RollbackRequirements.py` (or copy `requirements.txt.backup` manually)                |
+| ❌ `Backup file not found: requirements.txt.backup`      | The updater never ran in this folder                                 | Run `python UpdateRequirements.py` first so a backup exists                                  |
+| ❌ Unexpected package names skipped                      | Name doesn't match PyPI exactly                                      | Double-check spelling; names are case-insensitive but must exist on PyPI                     |
+| ❌ Script seems stuck on one package                     | Very slow network                                                    | Each PyPI request now times out after 30 seconds and the line is preserved                   |
 
-> 🆘 **Still stuck?** Try running the script with a small test `requirements.txt` first:
+> 🆘 **Still stuck?** Try running the toolkit with a small test `requirements.txt` first:
 > ```text
 > requests==2.28.0
-> urllib3==1.26.0
+> six==1.0.0
 > ```
+> You can also run `python agents/RunSmokeTests.py` — it verifies all five scripts in isolated sandboxes and pinpoints
+> which behavior fails on your machine.
 
 ---
 
-## Citation & License
+## 🤝 Contributing
 
-This project is licensed under the MIT License. See the LICENSE file for details.
+Contributions, issues, and feature requests are welcome!
 
-Full license text is available in the
-repository: https://github.com/HossamBalaha/Python-Requirements-Updater/blob/main/LICENSE
-
-If you use this package in your research, please cite the relevant modules as described in their headers.
+- 📜 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, the project's code style rules, and the
+  pull-request checklist.
+- 🔐 Found a security issue? Please follow the reporting steps in [SECURITY.md](SECURITY.md).
+- 🏛️ Curious how the toolkit is designed? Read [ARCHITECTURE.md](ARCHITECTURE.md).
+- 📜 See what changed in each release in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-> 💬 **Have feedback or suggestions?** Open an issue or reach out — I'd love to hear from you! 🌟 
-> 🔗 **Repository**: `https://github.com/HossamBalaha/Python-Requirements-Updater`
+## ⚖️ Legal
+
+| Document                         | Purpose                                                                                                                                |
+|----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| [LICENSE](LICENSE)               | MIT License — full license text                                                                                                        |
+| [COPYRIGHT](COPYRIGHT)           | Copyright ownership statement                                                                                                          |
+| [NOTICE](NOTICE)                 | Third-party notices for bundled/relied-upon components                                                                                 |
+| [ATTRIBUTION.md](ATTRIBUTION.md) | Credits for the project and its dependencies                                                                                           |
+| [DISCLAIMER.md](DISCLAIMER.md)   | ⚠️ Limitations of liability, usage terms, data privacy, and AI-generated code notices — **please read before relying on this toolkit** |
+| [CITATION.cff](CITATION.cff)     | Machine-readable citation metadata                                                                                                     |
+
+### 📖 Citation
+
+If you use this software in your research, please cite it as described in [CITATION.cff](CITATION.cff):
+
+```bibtex
+@software{Balaha_Python_Requirements_Updater_2026,
+    author = {Balaha, Hossam Magdy},
+    title = {{Python Requirements Updater}},
+    year = {2026},
+    version = {1.1.0},
+    url = {https://github.com/HossamBalaha/Python-Requirements-Updater}
+}
+```
+
+---
+
+## 👤 About the Author
+
+**Hossam Magdy Balaha** — Ph.D. Candidate and Graduate Teaching Assistant at the Bioengineering Department, J.B. Speed
+School of Engineering, University of Louisville (USA), and Assistant Lecturer at the Computer Engineering and Control
+Systems Department, Faculty of Engineering, Mansoura University (Egypt). His work spans medical image analysis, deep
+learning, computer vision, and full-stack development.
+
+- 🌐 Portfolio: [https://hossambalaha.github.io/](https://hossambalaha.github.io/)
+- 💻 GitHub: [https://github.com/HossamBalaha](https://github.com/HossamBalaha)
+- 📧 Contact: [h3ossam@gmail.com](mailto:h3ossam@gmail.com)
+
+> 💬 **Have feedback or suggestions?** Open an issue or reach out — I'd love to hear from you! 🌟
+> 🔗
+>
+>
+>
+>
+> **Repository**: [https://github.com/HossamBalaha/Python-Requirements-Updater](https://github.com/HossamBalaha/Python-Requirements-Updater)
+
+---
 
 *Made with ❤️ for Python developers of all skill levels* 🐍✨
